@@ -24,6 +24,7 @@ public class CookieClicker {
 
     // Variable that holds the current number of clicks in memory
     private long count;
+    private int milestone;
 
     // Constructor that sets up the saved count and builds the game window
     public CookieClicker() {
@@ -44,8 +45,13 @@ public class CookieClicker {
 
         // Create the text label showing the current click count, centered horizontally
         JLabel counterLabel = new JLabel("Clicks: " + count, SwingConstants.CENTER);
+
         // Set the counter text font to bold, size 24
         counterLabel.setFont(new Font("SansSerif", Font.BOLD, 24));
+
+        // * Create text label for cookie milestone
+        JLabel milestoneLabel = new JLabel("Milestone: " + milestone, SwingConstants.CENTER);
+
 
         // Create the clickable "Cookie" button
         JButton cookieButton = new JButton("Cookie");
@@ -55,6 +61,8 @@ public class CookieClicker {
         cookieButton.addActionListener(e -> {
             // Increase the click counter by 1
             count++;
+            // * Check and change milestone if count reaches a certain value (if possible, update milestone every time count is updated)
+            setMilestone();
             // Immediately save the updated count to the file on disk so it is never lost
             saveCount(count);
             // Update the text label on screen to display the new count
@@ -71,6 +79,19 @@ public class CookieClicker {
         // Make the window visible on screen
         frame.setVisible(true);
     }
+
+    // * Calculate milestone based on cookie count
+    private void setMilestone() {
+        // * Milestone is based on digits of 6: 6, 66, 666...
+        // * Loop for calculating milestone
+        int countNeeded = 0;
+        for (int i = 0; count >= countNeeded; i++) {
+            milestone = i;
+            countNeeded += 6 * Math.pow(10, i);
+            System.out.println("Milestone: " + i);
+        }
+    }
+
 
     // Helper method that reads the saved click count from the file on disk
     private long loadCount() {
