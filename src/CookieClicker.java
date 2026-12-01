@@ -26,10 +26,21 @@ public class CookieClicker {
     private long count;
     private int milestone;
 
+    // Label displaying the total number of clicks at the top of the window
+    private final JLabel counterLabel;
+    // Label displaying the current milestone at the bottom of the window
+    private final JLabel milestoneLabel;
+    // Player instance representing a player contributing cookies to this game
+    private final Player player;
+
     // Constructor that sets up the saved count and builds the game window
     public CookieClicker() {
         // Load the previously saved click count from disk when the game starts
         count = loadCount();
+        // Calculate the initial milestone right away so it displays accurately on startup
+        setMilestone();
+        // Create a Player connected to this shared CookieClicker game instance
+        player = new Player(this);
 
         // Create the main application window with the title "Cookie Clicker"
         JFrame frame = new JFrame("Cookie Clicker");
@@ -44,13 +55,13 @@ public class CookieClicker {
         JPanel panel = new JPanel(new BorderLayout());
 
         // Create the text label showing the current click count, centered horizontally
-        JLabel counterLabel = new JLabel("Clicks: " + count, SwingConstants.CENTER);
-
+        counterLabel = new JLabel("Clicks: " + count, SwingConstants.CENTER);
         // Set the counter text font to bold, size 24
         counterLabel.setFont(new Font("SansSerif", Font.BOLD, 24));
 
         // * Create text label for cookie milestone
-        JLabel milestoneLabel = new JLabel("Milestone: " + milestone, SwingConstants.CENTER);
+        milestoneLabel = new JLabel("Milestone: " + milestone, SwingConstants.CENTER);
+        // Set the milestone text font to bold, size 24
         milestoneLabel.setFont(new Font("SansSerif", Font.BOLD, 24));
 
         // Create the clickable "Cookie" button
@@ -59,16 +70,8 @@ public class CookieClicker {
         cookieButton.setFont(new Font("SansSerif", Font.PLAIN, 20));
         // Attach a click listener that runs every time the user clicks the Cookie button
         cookieButton.addActionListener(e -> {
-            // Increase the click counter by 1
-            count++;
-            // * Check and change milestone if count reaches a certain value (if possible, update milestone every time count is updated)
-            setMilestone();
-            // Immediately save the updated count to the file on disk so it is never lost
-            saveCount(count);
-            // Update the text label on screen to display the new count
-            counterLabel.setText("Clicks: " + count);
-            // * Update display text
-            milestoneLabel.setText("Milestone: " + milestone);
+            // Have the player contribute cookies to the shared total count
+            player.addCookies();
         });
 
         // Place the counter label at the top (NORTH) of the panel
@@ -84,17 +87,39 @@ public class CookieClicker {
         frame.setVisible(true);
     }
 
+    // Thread-safe method called by any Player to contribute cookies to the shared total count
+    public synchronized void addCookiesToTotal(long amount) {
+        // Increase the shared click counter by the contributed amount
+        count += amount;
+        // * Check and change milestone if count reaches a certain value (if possible, update milestone every time count is updated)
+        setMilestone();
+        // Immediately save the updated count to the file on disk so it is never lost
+        saveCount(count);
+        // Capture the updated values to display on the Swing UI thread
+        long updatedCount = count;
+        // Capture the updated milestone to display on the Swing UI thread
+        int updatedMilestone = milestone;
+        // Update the UI labels safely on the Swing Event Dispatch Thread
+        SwingUtilities.invokeLater(() -> {
+            // Update the text label on screen to display the new count
+            counterLabel.setText("Clicks: " + updatedCount);
+            // * Update display text
+            milestoneLabel.setText("Milestone: " + updatedMilestone);
+        });
+    }
+
     // * Calculate milestone based on cookie count
     private void setMilestone() {
         // * Milestone is based on digits of 6: 6, 66, 666...
         // * Loop for calculating milestone
-        int countNeeded = 0;
+        long countNeeded = 0;
         for (int i = 0; count >= countNeeded; i++) {
+            // Record the current milestone tier reached
             milestone = i;
-            countNeeded += 6 * Math.pow(10, i);
+            // Add the next power-of-10 multiple of 6 to get the next threshold (6, 66, 666, ...)
+            countNeeded += 6 * (long) Math.pow(10, i);
         }
     }
-
 
     // Helper method that reads the saved click count from the file on disk
     private long loadCount() {
