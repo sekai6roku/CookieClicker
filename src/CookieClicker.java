@@ -51,7 +51,7 @@ public class CookieClicker {
 
         // * Create text label for cookie milestone
         JLabel milestoneLabel = new JLabel("Milestone: " + milestone, SwingConstants.CENTER);
-
+        milestoneLabel.setFont(new Font("SansSerif", Font.BOLD, 24));
 
         // Create the clickable "Cookie" button
         JButton cookieButton = new JButton("Cookie");
@@ -67,10 +67,14 @@ public class CookieClicker {
             saveCount(count);
             // Update the text label on screen to display the new count
             counterLabel.setText("Clicks: " + count);
+            // * Update display text
+            milestoneLabel.setText("Milestone: " + milestone);
         });
 
         // Place the counter label at the top (NORTH) of the panel
         panel.add(counterLabel, BorderLayout.NORTH);
+        // * adds milestone panel
+        panel.add(milestoneLabel, BorderLayout.SOUTH);
         // Place the cookie button in the middle (CENTER) of the panel
         panel.add(cookieButton, BorderLayout.CENTER);
 
@@ -88,7 +92,6 @@ public class CookieClicker {
         for (int i = 0; count >= countNeeded; i++) {
             milestone = i;
             countNeeded += 6 * Math.pow(10, i);
-            System.out.println("Milestone: " + i);
         }
     }
 
