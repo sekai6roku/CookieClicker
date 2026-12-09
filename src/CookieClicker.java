@@ -52,7 +52,6 @@ public class CookieClicker {
 
         // Assemble all components into the panel and display the window
         panel.add(counterLabel, BorderLayout.NORTH);
-        // * adds milestone panel
         panel.add(milestoneLabel, BorderLayout.SOUTH);
         panel.add(cookieButton, BorderLayout.CENTER);
         frame.add(panel);
@@ -69,15 +68,13 @@ public class CookieClicker {
         int updatedMilestone = milestone;
         SwingUtilities.invokeLater(() -> {
             counterLabel.setText("Clicks: " + updatedCount);
-            // * Update display text
             milestoneLabel.setText("Milestone: " + updatedMilestone);
         });
     }
 
-    // * Calculate milestone based on cookie count
+    // Milestone updates when count updates
     private void setMilestone() {
-        // * Milestone is based on digits of 6: 6, 66, 666...
-        // * Loop for calculating milestone
+        // Milestone is based on digits of 6: 6, 66, 666...
         long countNeeded = 0;
         for (int i = 0; count >= countNeeded; i++) {
             milestone = i;
